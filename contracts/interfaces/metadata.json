@@ -1,0 +1,8 @@
+{
+  "program_id": "HwtE8gt2dbEMag4Z6ZdRhf5L81VZvdJzikWBDdmRRR95",
+  "network": "devnet",
+  "signature": "2nW7A3dCgUXBnVye3cLUpomg4MN8a3fipFqkBh5PNzBDiFbrDH9EW1fZDLxcpuVGEsDLX9pJLgRCBuHG4W6ZHfrw",
+  "config_address": "HnLLQsyfeFKrZn2shdTYuLpoo2sTdqyezVCwQeESnGEM",
+  "global_state_seeds": ["global"],
+  "idl_path": "contracts/target/idl/workspace.json"
+}

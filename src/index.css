@@ -2,95 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Furno design system — "Ash & Ember".
+   Warm paper surfaces, ink outlines, flame accent, yolk highlight.
+   All colors are HSL channel triplets consumed via hsl(var(--token)). */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 38 62% 95%;
+    --foreground: 20 37% 9%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 40 75% 98%;
+    --card-foreground: 20 37% 9%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover: 40 75% 98%;
+    --popover-foreground: 20 37% 9%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* flame */
+    --primary: 12 88% 56%;
+    --primary-foreground: 40 75% 98%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* yolk */
+    --secondary: 42 100% 62%;
+    --secondary-foreground: 20 37% 9%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 36 45% 89%;
+    --muted-foreground: 22 14% 38%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* ash / soot tone for "burnt" states */
+    --accent: 30 20% 84%;
+    --accent-foreground: 20 37% 9%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 356 72% 48%;
+    --destructive-foreground: 40 75% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --success: 150 45% 36%;
+    --success-foreground: 40 75% 98%;
 
-    --radius: 0.5rem;
+    --ink: 20 37% 9%;
+    --border: 20 37% 9%;
+    --hairline: 30 25% 78%;
+    --input: 20 37% 9%;
+    --ring: 12 88% 56%;
 
-    --sidebar-background: 0 0% 98%;
+    --radius: 1rem;
 
-    --sidebar-foreground: 240 5.3% 26.1%;
+    --font-display: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
 
-    --sidebar-primary: 240 5.9% 10%;
+    --shadow-pop: 4px 4px 0 0 hsl(var(--ink));
+    --shadow-pop-lg: 7px 7px 0 0 hsl(var(--ink));
+    --shadow-pop-sm: 2px 2px 0 0 hsl(var(--ink));
+    --shadow-soft: 0 1px 0 hsl(var(--hairline)), 0 18px 40px -24px hsl(12 70% 35% / 0.35);
 
-    --sidebar-primary-foreground: 0 0% 98%;
+    --gradient-fire: linear-gradient(180deg, hsl(42 100% 62%) 0%, hsl(24 95% 56%) 45%, hsl(8 85% 52%) 100%);
 
-    --sidebar-accent: 240 4.8% 95.9%;
+    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 40 75% 98%;
+    --sidebar-foreground: 20 37% 9%;
+    --sidebar-primary: 12 88% 56%;
+    --sidebar-primary-foreground: 40 75% 98%;
+    --sidebar-accent: 36 45% 89%;
+    --sidebar-accent-foreground: 20 37% 9%;
+    --sidebar-border: 30 25% 78%;
+    --sidebar-ring: 12 88% 56%;
   }
 }
 
@@ -99,12 +75,122 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+    background-image:
+      radial-gradient(hsl(var(--hairline)) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  ::selection {
+    background: hsl(var(--secondary));
+    color: hsl(var(--ink));
   }
 }
 
-/* Wallet button */
-.wallet-adapter-button-trigger {
-  color: #ffffff !important;
+@layer components {
+  /* Sticker-style card with hard ink shadow */
+  .pop-card {
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--ink));
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .pop-hover {
+    transition: transform 180ms var(--ease-pop), box-shadow 180ms var(--ease-pop);
+  }
+  .pop-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-pop-lg);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fire-text {
+    background: var(--gradient-fire);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .fire-fill {
+    background: var(--gradient-fire);
+  }
+
+  .marquee-track {
+    animation: marquee 28s linear infinite;
+  }
+
+  .flicker {
+    animation: flicker 2.4s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25% { transform: scale(1.03, 0.96) rotate(-1.5deg); }
+  50% { transform: scale(0.97, 1.05) rotate(1deg); }
+  75% { transform: scale(1.02, 0.98) rotate(-0.5deg); }
+}
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(1); opacity: 0.9; }
+  100% { transform: translateY(-120px) scale(0.3); opacity: 0; }
+}
+
+/* Wallet adapter modal theming */
+.wallet-adapter-modal-wrapper {
+  background: hsl(var(--card)) !important;
+  border: 2px solid hsl(var(--ink)) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: var(--shadow-pop-lg) !important;
+  font-family: var(--font-body) !important;
+}
+.wallet-adapter-modal-title {
+  color: hsl(var(--foreground)) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+}
+.wallet-adapter-modal-button-close {
+  background: hsl(var(--muted)) !important;
+}
+.wallet-adapter-modal-button-close svg {
+  fill: hsl(var(--foreground)) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  color: hsl(var(--foreground)) !important;
+  font-family: var(--font-body) !important;
+  border-radius: 0.75rem !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: hsl(var(--muted)) !important;
+}
+.wallet-adapter-modal-list-more {
+  color: hsl(var(--foreground)) !important;
+}
+.wallet-adapter-modal-list-more svg {
+  fill: hsl(var(--foreground)) !important;
+}
+.wallet-adapter-modal-overlay {
+  background: hsl(var(--ink) / 0.45) !important;
 }

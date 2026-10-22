@@ -1,0 +1,18 @@
+
+
+  furno
+    ✔ initialize_config creates Config and GlobalState
+    ✔ initialize cannot recreate an existing GlobalState
+    ✔ create_pool (SPL Token) deposits rewards and stores pool data
+    ✔ create_pool rejects invalid parameters
+    ✔ top_up increases deposits; non-creator rejected
+    ✔ burn destroys supply and accrues rewards
+    ✔ burn enforces amount, min burn, wallet limit and reward availability
+    ✔ burn respects start and end times
+    ✔ claim transfers earned rewards and prevents double claim
+    ✔ close_pool returns unreserved rewards; claims still work afterwards
+    ✔ supports Token-2022 mints end to end
+
+
+  11 passing (203ms)
+

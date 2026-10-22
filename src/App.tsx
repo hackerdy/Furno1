@@ -2,34 +2,43 @@ import { useMemo } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
-import { WalletAdapterNetwork } from '@solana/wallet-adapter-base';
-import { PhantomWalletAdapter } from '@solana/wallet-adapter-wallets';
+import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
-import { clusterApiUrl } from '@solana/web3.js';
-import NotFound from './pages/NotFound';
+import { Layout } from './components/Layout';
+import { RPC_ENDPOINT } from './lib/configAddress';
 import Index from './pages/Index';
+import Explore from './pages/Explore';
+import PoolDetail from './pages/PoolDetail';
+import CreatePool from './pages/CreatePool';
+import Activity from './pages/Activity';
+import Dashboard from './pages/Dashboard';
+import NotFound from './pages/NotFound';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
 
 const App = () => {
-    const network = WalletAdapterNetwork.Devnet;
-    const endpoint = useMemo(() => clusterApiUrl(network), [network]);
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
 
-    const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
-
-    return (
-        <ConnectionProvider endpoint={endpoint}>
-            <WalletProvider wallets={wallets} autoConnect>
-                <WalletModalProvider>
-                    <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="*" element={<NotFound />} />
-                    </Routes>
-                    <Toaster />
-                </WalletModalProvider>
-            </WalletProvider>
-        </ConnectionProvider>
-    );
+  return (
+    <ConnectionProvider endpoint={RPC_ENDPOINT} config={{ commitment: 'confirmed' }}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<Index />} />
+              <Route path="/pools" element={<Explore />} />
+              <Route path="/pool/:address" element={<PoolDetail />} />
+              <Route path="/create" element={<CreatePool />} />
+              <Route path="/activity" element={<Activity />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+          <Toaster />
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
+  );
 };
 
 export default App;
