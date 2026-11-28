@@ -9,6 +9,7 @@ import { ClaimCard } from '@/components/pool/ClaimCard';
 import { Leaderboard } from '@/components/pool/Leaderboard';
 import { PoolRules } from '@/components/pool/PoolRules';
 import { TokenStats } from '@/components/pool/TokenStats';
+import { ProjectInfo } from '@/components/pool/ProjectInfo';
 import { EmptyState } from '@/components/EmptyState';
 import { furnoButton } from '@/components/FurnoButton';
 import { useToast } from '@/hooks/use-toast';
@@ -97,8 +98,6 @@ const PoolDetail = () => {
         </div>
       </div>
 
-      {p.description && <p className="-mt-4 mb-10 max-w-3xl text-lg text-muted-foreground">{p.description}</p>}
-
       {/* Stats */}
       <div className="mb-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map(([k, v], i) => (
@@ -122,6 +121,8 @@ const PoolDetail = () => {
           </div>
         </div>
       )}
+
+      <ProjectInfo pool={p} />
 
       <TokenStats pool={p} allPools={allPools.data} />
 
