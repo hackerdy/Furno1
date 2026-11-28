@@ -10,6 +10,10 @@ target/release
 target/sbpf-solana-solana
 target/.rustc_info.json
 
+# Keypairs (never commit)
+target/wallet/
+target/deploy/*-keypair.json
+
 # Anchor
 .anchor
 

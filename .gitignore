@@ -4,12 +4,21 @@ node_modules
 # Lockfiles
 bun.lock
 
+# Secrets
+.env
+.env.*
+!.env.example
+
 # Contracts (Anchor / Rust)
 contracts/node_modules
 contracts/target/debug
 contracts/target/release
 contracts/target/sbpf-solana-solana
 contracts/target/.rustc_info.json
+contracts/target/wallet/
+contracts/target/deploy/*-keypair.json
+*-keypair.json
+wallet.json
 
 # Vite
 .vite
@@ -22,5 +31,3 @@ cache
 
 # OS files
 .DS_Store
-
-
