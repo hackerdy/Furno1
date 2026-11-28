@@ -61,6 +61,30 @@ export interface MintInfo {
   supply: bigint;
 }
 
+export interface TokenHolder {
+  /** Token account address */
+  account: string;
+  /** Wallet that owns the token account */
+  owner: string;
+  amount: bigint;
+}
+
+export interface TokenStats {
+  mint: string;
+  decimals: number;
+  supply: bigint;
+  mintAuthority: string | null;
+  freezeAuthority: string | null;
+  holders: TokenHolder[];
+}
+
+export interface BurnEvent {
+  signature: string;
+  amount: bigint;
+  /** unix seconds */
+  timestamp: number;
+}
+
 export interface CreatePoolInput {
   mint: string;
   name: string;

@@ -11,11 +11,14 @@ import { Connection, Keypair, PublicKey, SystemProgram, Transaction, VersionedTr
 import IDL from '../idl/furnoIDL.json';
 import type {
   ActivityItem,
+  BurnEvent,
   CreatePoolInput,
   MintInfo,
   PoolView,
   PositionView,
   SDKResult,
+  TokenHolder,
+  TokenStats,
 } from './furnoTypes';
 
 type AnyWallet = {
@@ -301,6 +304,78 @@ export class FurnoSDK {
     } catch (e) {
       console.error('[furno] fetchMintInfo', e);
       return { success: false, error: errMsg(e, 'Could not load that mint.') };
+    }
+  }
+
+  /** Live supply, authorities and largest holders straight from the mint. */
+  async fetchTokenStats(mint: string): Promise<SDKResult<TokenStats>> {
+    try {
+      const key = new PublicKey(mint);
+      const tokenProgram = await this.tokenProgramOf(key);
+      const m = await getMint(this.connection, key, 'confirmed', tokenProgram);
+
+      let holders: TokenHolder[] = [];
+      try {
+        const largest = await withTimeout(this.connection.getTokenLargestAccounts(key, 'confirmed'));
+        const accts = largest.value.slice(0, 10).filter((a) => BigInt(a.amount) > 0n);
+        const infos = await this.connection.getMultipleParsedAccounts(
+          accts.map((a) => a.address),
+          { commitment: 'confirmed' },
+        );
+        holders = accts.map((a, i) => {
+          const data = infos.value[i]?.data;
+          const owner = data && 'parsed' in data ? (data.parsed?.info?.owner as string | undefined) : undefined;
+          return { account: a.address.toBase58(), owner: owner ?? a.address.toBase58(), amount: BigInt(a.amount) };
+        });
+      } catch (e) {
+        console.error('[furno] holders', e);
+      }
+
+      return {
+        success: true,
+        data: {
+          mint,
+          decimals: m.decimals,
+          supply: m.supply,
+          mintAuthority: m.mintAuthority ? m.mintAuthority.toBase58() : null,
+          freezeAuthority: m.freezeAuthority ? m.freezeAuthority.toBase58() : null,
+          holders,
+        },
+      };
+    } catch (e) {
+      console.error('[furno] fetchTokenStats', e);
+      return { success: false, error: errMsg(e, 'Failed to load token stats') };
+    }
+  }
+
+  /** Recent burns in a pool, parsed from `furno:burn` program logs (latest 100 pool transactions). */
+  async fetchPoolBurnHistory(pool: string): Promise<SDKResult<BurnEvent[]>> {
+    try {
+      const sigs = await this.connection.getSignaturesForAddress(new PublicKey(pool), { limit: 100 }, 'confirmed');
+      const ok = sigs.filter((s) => !s.err);
+      const events: BurnEvent[] = [];
+      for (let i = 0; i < ok.length; i += 25) {
+        const chunk = ok.slice(i, i + 25);
+        const txs = await withTimeout(
+          this.connection.getTransactions(
+            chunk.map((s) => s.signature),
+            { maxSupportedTransactionVersion: 0, commitment: 'confirmed' },
+          ),
+        );
+        txs.forEach((tx, j) => {
+          if (!tx || tx.meta?.err) return;
+          const timestamp = tx.blockTime ?? chunk[j].blockTime ?? 0;
+          for (const line of tx.meta?.logMessages ?? []) {
+            const burn = line.match(/furno:burn:(\d+):(\d+)/);
+            if (burn) events.push({ signature: chunk[j].signature, amount: BigInt(burn[1]), timestamp });
+          }
+        });
+      }
+      events.sort((a, b) => a.timestamp - b.timestamp);
+      return { success: true, data: events };
+    } catch (e) {
+      console.error('[furno] fetchPoolBurnHistory', e);
+      return { success: false, error: errMsg(e, 'Failed to load burn history') };
     }
   }
 

@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Copy } from 'lucide-react';
-import { usePool, usePoolPositions, useMyPosition, useTokenBalance, useFurnoSdk } from '@/hooks/useFurno';
+import { usePool, usePools, usePoolPositions, useMyPosition, useTokenBalance, useFurnoSdk } from '@/hooks/useFurno';
 import { bpsToPercent, formatAmount, poolStatus, poolUsedPct, shortAddr } from '@/lib/format';
 import { TokenAvatar } from '@/components/TokenAvatar';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -8,6 +8,7 @@ import { BurnPanel } from '@/components/pool/BurnPanel';
 import { ClaimCard } from '@/components/pool/ClaimCard';
 import { Leaderboard } from '@/components/pool/Leaderboard';
 import { PoolRules } from '@/components/pool/PoolRules';
+import { TokenStats } from '@/components/pool/TokenStats';
 import { EmptyState } from '@/components/EmptyState';
 import { furnoButton } from '@/components/FurnoButton';
 import { useToast } from '@/hooks/use-toast';
@@ -17,6 +18,7 @@ const PoolDetail = () => {
   const sdk = useFurnoSdk();
   const { toast } = useToast();
   const pool = usePool(address);
+  const allPools = usePools();
   const positions = usePoolPositions(address);
   const mine = useMyPosition(address);
   const balance = useTokenBalance(pool.data?.mint);
@@ -120,6 +122,8 @@ const PoolDetail = () => {
           </div>
         </div>
       )}
+
+      <TokenStats pool={p} allPools={allPools.data} />
 
       <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]">
         <div className="order-2 flex flex-col gap-8 lg:order-1">

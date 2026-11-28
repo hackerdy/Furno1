@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAnchorWallet, useConnection } from '@solana/wallet-adapter-react';
 import { FurnoSDK } from '@/lib/furno';
-import type { ActivityItem, PoolView, PositionView, SDKResult } from '@/lib/furnoTypes';
+import type { ActivityItem, BurnEvent, PoolView, PositionView, SDKResult, TokenStats } from '@/lib/furnoTypes';
 
 /** Shared SDK instance; read-only when no wallet is connected. */
 export function useFurnoSdk() {
@@ -88,6 +88,16 @@ export function useMyActivity(positions: PositionView[] | undefined) {
     positions && positions.length ? () => sdk.fetchActivity(positions) : null,
     `activity:${key}`,
   );
+}
+
+export function useTokenStats(mint?: string) {
+  const sdk = useFurnoSdk();
+  return useLoadable<TokenStats>(mint ? () => sdk.fetchTokenStats(mint) : null, `tokenstats:${mint}`);
+}
+
+export function usePoolBurnHistory(pool?: string) {
+  const sdk = useFurnoSdk();
+  return useLoadable<BurnEvent[]>(pool ? () => sdk.fetchPoolBurnHistory(pool) : null, `burnhist:${pool}`);
 }
 
 export function useTokenBalance(mint?: string) {
