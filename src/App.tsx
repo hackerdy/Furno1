@@ -5,7 +5,7 @@ import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react
 import { PhantomWalletAdapter, SolflareWalletAdapter } from '@solana/wallet-adapter-wallets';
 import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
 import { Layout } from './components/Layout';
-import { RPC_ENDPOINT } from './lib/configAddress';
+import { RPC_ENDPOINT, RPC_WS_ENDPOINT, rpcFetchMiddleware } from './lib/configAddress';
 import Index from './pages/Index';
 import Explore from './pages/Explore';
 import PoolDetail from './pages/PoolDetail';
@@ -21,7 +21,10 @@ const App = () => {
   const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
 
   return (
-    <ConnectionProvider endpoint={RPC_ENDPOINT} config={{ commitment: 'confirmed' }}>
+    <ConnectionProvider
+      endpoint={RPC_ENDPOINT}
+      config={{ commitment: 'confirmed', wsEndpoint: RPC_WS_ENDPOINT, fetchMiddleware: rpcFetchMiddleware }}
+    >
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
           <Routes>
