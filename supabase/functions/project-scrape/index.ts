@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import { PublicKey } from "npm:@solana/web3.js@1.98.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -8,6 +9,96 @@ const corsHeaders = {
 
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** Hard ceiling on fresh Firecrawl scrapes per rolling 24h, across all tokens. */
+const DAILY_SCRAPE_CAP = 300;
+const METADATA_PROGRAM = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+const RPC_URLS = [
+  Deno.env.get("SOLANA_RPC_URL"),
+  "https://api.devnet.solana.com",
+  "https://api.mainnet-beta.solana.com",
+].filter(Boolean) as string[];
+
+const normalize = (u: string) => u.trim().replace(/\/+$/, "").toLowerCase();
+
+const timeout = (ms: number) => AbortSignal.timeout(ms);
+
+/** Websites DexScreener lists for this mint. */
+async function dexWebsites(mint: string): Promise<string[]> {
+  try {
+    const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${mint}`, { signal: timeout(8000) });
+    if (!res.ok) return [];
+    const j = await res.json();
+    const out: string[] = [];
+    for (const p of j?.pairs ?? []) {
+      if (p?.chainId !== "solana") continue;
+      for (const w of p?.info?.websites ?? []) {
+        const v = validUrl(w?.url);
+        if (v) out.push(v);
+      }
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/** Website declared in the token's own Metaplex metadata JSON. */
+async function metadataWebsites(mint: string): Promise<string[]> {
+  try {
+    const [pda] = PublicKey.findProgramAddressSync(
+      [new TextEncoder().encode("metadata"), METADATA_PROGRAM.toBytes(), new PublicKey(mint).toBytes()],
+      METADATA_PROGRAM,
+    );
+    let data: Uint8Array | null = null;
+    for (const rpc of RPC_URLS) {
+      try {
+        const r = await fetch(rpc, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            jsonrpc: "2.0", id: 1, method: "getAccountInfo",
+            params: [pda.toBase58(), { encoding: "base64" }],
+          }),
+          signal: timeout(8000),
+        });
+        const b64 = (await r.json())?.result?.value?.data?.[0];
+        if (b64) {
+          data = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          break;
+        }
+      } catch { /* try next RPC */ }
+    }
+    if (!data) return [];
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    const dec = new TextDecoder();
+    let o = 1 + 32 + 32;
+    const readStr = () => {
+      const len = view.getUint32(o, true);
+      const s = dec.decode(data!.subarray(o + 4, o + 4 + len)).replace(/\0+$/, "");
+      o += 4 + len;
+      return s;
+    };
+    readStr();
+    readStr();
+    let uri = readStr().trim();
+    if (uri.startsWith("ipfs://")) uri = `https://ipfs.io/ipfs/${uri.slice(7).replace(/^ipfs\//, "")}`;
+    const safe = validUrl(uri);
+    if (!safe) return [];
+    const res = await fetch(safe, { signal: timeout(8000) });
+    if (!res.ok) return [];
+    const j = await res.json();
+    return [j?.website, j?.external_url].map(validUrl).filter(Boolean) as string[];
+  } catch {
+    return [];
+  }
+}
+
+/** The submitted URL must be one this mint publicly declares. Stops arbitrary mint/URL pairs from spending credits. */
+async function urlBelongsToMint(mint: string, url: string): Promise<boolean> {
+  const want = normalize(url);
+  const [dex, meta] = await Promise.all([dexWebsites(mint), metadataWebsites(mint)]);
+  return [...dex, ...meta].some((u) => normalize(u) === want);
+}
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -81,6 +172,22 @@ Deno.serve(async (req: Request) => {
 
     if (cached && Date.now() - new Date(cached.scraped_at).getTime() < CACHE_TTL_MS) {
       return json({ ...cached, cached: true });
+    }
+
+    // Cache miss: before spending a credit, prove this mint actually declares this website.
+    if (!(await urlBelongsToMint(mint, url))) {
+      return json({ error: "URL is not listed for this token" }, 403);
+    }
+
+    // Global daily budget. Serve stale data if we have it, otherwise refuse.
+    const since = new Date(Date.now() - CACHE_TTL_MS).toISOString();
+    const { count } = await supabase
+      .from("project_scrapes")
+      .select("mint", { count: "exact", head: true })
+      .gte("scraped_at", since);
+    if ((count ?? 0) >= DAILY_SCRAPE_CAP) {
+      if (cached) return json({ ...cached, cached: true, stale: true });
+      return json({ error: "Daily scrape limit reached" }, 429);
     }
 
     const apiKey = Deno.env.get("FIRECRAWL_API_KEY");
