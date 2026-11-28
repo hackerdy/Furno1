@@ -23,14 +23,14 @@ const DECIMALS = 9;
 
 const FaucetInner = () => {
   const { connection } = useConnection();
-  const { publicKey, sendTransaction } = useWallet();
+  const { publicKey, signTransaction } = useWallet();
   const { toast } = useToast();
   const [supply, setSupply] = useState('1000000');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ mint: string; signature: string } | null>(null);
 
   async function createToken() {
-    if (!publicKey) return;
+    if (!publicKey || !signTransaction) return;
     const whole = Number(supply);
     if (!Number.isFinite(whole) || whole <= 0 || whole > 1_000_000_000) {
       toast({ title: 'Invalid amount', description: 'Enter a supply between 1 and 1,000,000,000.', variant: 'destructive' });
@@ -56,12 +56,32 @@ const FaucetInner = () => {
         createMintToInstruction(mint.publicKey, ata, publicKey, amount),
       );
 
-      const latest = await connection.getLatestBlockhash('confirmed');
+      const latest = await connection.getLatestBlockhash('finalized');
       tx.recentBlockhash = latest.blockhash;
       tx.feePayer = publicKey;
+      tx.partialSign(mint);
 
-      const signature = await sendTransaction(tx, connection, { signers: [mint] });
-      await connection.confirmTransaction({ signature, ...latest }, 'confirmed');
+      const signed = await signTransaction(tx);
+      const raw = signed.serialize();
+      const signature = await connection.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 });
+
+      // Rebroadcast until confirmed or the blockhash expires.
+      let landed = false;
+      while (!landed) {
+        const { value } = await connection.getSignatureStatuses([signature]);
+        const status = value[0];
+        if (status?.err) throw new Error('Transaction failed on-chain: ' + JSON.stringify(status.err));
+        if (status && (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized')) {
+          landed = true;
+          break;
+        }
+        const height = await connection.getBlockHeight('confirmed');
+        if (height > latest.lastValidBlockHeight) {
+          throw new Error('Transaction was dropped by the network. Please try again.');
+        }
+        await connection.sendRawTransaction(raw, { skipPreflight: true, maxRetries: 0 }).catch(() => undefined);
+        await new Promise((r) => setTimeout(r, 1500));
+      }
 
       setResult({ mint: mint.publicKey.toBase58(), signature });
       toast({ title: 'Test token created', description: `${whole.toLocaleString()} tokens minted to your wallet.` });
