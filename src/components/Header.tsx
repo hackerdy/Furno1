@@ -11,6 +11,7 @@ const NAV = [
   { to: '/create', label: 'Create pool' },
   { to: '/activity', label: 'My burns' },
   { to: '/dashboard', label: 'Dashboard' },
+  { to: '/faucet', label: 'Test token' },
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>

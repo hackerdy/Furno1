@@ -12,6 +12,7 @@ import PoolDetail from './pages/PoolDetail';
 import CreatePool from './pages/CreatePool';
 import Activity from './pages/Activity';
 import Dashboard from './pages/Dashboard';
+import Faucet from './pages/Faucet';
 import NotFound from './pages/NotFound';
 
 import '@solana/wallet-adapter-react-ui/styles.css';
@@ -31,6 +32,7 @@ const App = () => {
               <Route path="/create" element={<CreatePool />} />
               <Route path="/activity" element={<Activity />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/faucet" element={<Faucet />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

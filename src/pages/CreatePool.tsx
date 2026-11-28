@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PublicKey } from '@solana/web3.js';
 import { Loader2 } from 'lucide-react';
 import { PageHeading } from '@/components/PageHeading';
@@ -22,9 +22,10 @@ const toSec = (v: string) => (v ? Math.floor(new Date(v).getTime() / 1000) : 0);
 const CreatePool = () => {
   const sdk = useFurnoSdk();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { run, pending } = useTx();
 
-  const [mint, setMint] = useState('');
+  const [mint, setMint] = useState(searchParams.get('mint') ?? '');
   const [mintInfo, setMintInfo] = useState<MintInfo | null>(null);
   const [mintErr, setMintErr] = useState<string | null>(null);
   const [mintLoading, setMintLoading] = useState(false);
